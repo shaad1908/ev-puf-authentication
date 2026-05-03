@@ -1,0 +1,121 @@
+# =============================================================================
+#  EV-PUF-Auth: Post-Quantum Authentication for EV Charging Framework
+#  Python Dependencies & Installation Guide
+# =============================================================================
+#
+#  This file lists all Python packages required by the project.
+#  Follow the SETUP INSTRUCTIONS below before running `pip install -r requirements.txt`.
+#
+# =============================================================================
+#  SETUP INSTRUCTIONS (Read Before Installing)
+# =============================================================================
+#
+#  This project uses liboqs-python to access NIST-standardised Post-Quantum
+#  algorithms (ML-KEM-512 / FIPS 203, ML-DSA-44 / FIPS 204). The Python
+#  wrapper requires the liboqs C shared library (DLL on Windows) to be
+#  compiled and installed on your system FIRST.
+#
+#  --- STEP 1: Install Build Prerequisites ---
+#
+#  You need three tools to build the liboqs C library:
+#
+#    1. Git          : https://git-scm.com/downloads
+#    2. CMake (>=3.5): https://cmake.org/download/
+#                      Or via: winget install Kitware.CMake
+#    3. C Compiler   :
+#         Windows -> Visual Studio Build Tools (MSVC)
+#                    https://visualstudio.microsoft.com/downloads/
+#                    Select "Desktop development with C++" workload.
+#         Linux   -> sudo apt install build-essential
+#         macOS   -> xcode-select --install
+#
+#  --- STEP 2: Build & Install the liboqs C Library ---
+#
+#  Open a terminal (on Windows, use "Developer Command Prompt for VS"):
+#
+#    git clone --depth 1 --branch 0.14.0 https://github.com/open-quantum-safe/liboqs.git
+#    cmake -S liboqs -B liboqs/build -DBUILD_SHARED_LIBS=ON -DOQS_BUILD_ONLY_LIB=ON -DCMAKE_INSTALL_PREFIX=$HOME/_oqs
+#
+#  On Windows (PowerShell / Developer Command Prompt), add these extra flags:
+#
+#    cmake -S liboqs -B liboqs/build -DBUILD_SHARED_LIBS=ON -DOQS_BUILD_ONLY_LIB=ON -DCMAKE_INSTALL_PREFIX=%USERPROFILE%\_oqs -DCMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=TRUE -G "Visual Studio 18 2026"
+#
+#  NOTE: Replace "Visual Studio 18 2026" with your installed version:
+#        Visual Studio 17 2022, Visual Studio 16 2019, etc.
+#        You can run `cmake --help` to see available generators.
+#
+#  Then build and install:
+#
+#    cmake --build liboqs/build --config Release --parallel 4
+#    cmake --install liboqs/build --config Release
+#
+#  This installs the shared library to:
+#    Windows: %USERPROFILE%\_oqs\bin\oqs.dll
+#    Linux  : $HOME/_oqs/lib/liboqs.so
+#    macOS  : $HOME/_oqs/lib/liboqs.dylib
+#
+#  --- STEP 3: Install Python Dependencies ---
+#
+#    pip install -r requirements.txt
+#
+#  --- STEP 4: Verify Installation ---
+#
+#    python -c "import oqs; print('liboqs version:', oqs.oqs_version()); print('Enabled KEMs:', oqs.get_enabled_kem_mechanisms()[:3])"
+#
+#  You should see output like:
+#    liboqs version: 0.14.0
+#    Enabled KEMs: ('ML-KEM-512', ...)
+#
+#  --- STEP 5: Run the Project ---
+#
+#    python test_extractor.py     # Test the PUF Fuzzy Extractor
+#    python test_pqc.py           # Test the PQC Module (ML-KEM + ML-DSA)
+#
+# =============================================================================
+#  TROUBLESHOOTING
+# =============================================================================
+#
+#  Q: "RuntimeError: No oqs shared libraries found"
+#  A: The liboqs C library (DLL/SO) is not installed or not on the PATH.
+#     Make sure Step 2 completed without errors. The Python wrapper looks for
+#     the library at: %USERPROFILE%\_oqs\bin\ (Windows) or ~/oqs/lib/ (Linux).
+#     You can also set the OQS_INSTALL_PATH environment variable:
+#       set OQS_INSTALL_PATH=C:\Users\<you>\_oqs        (Windows)
+#       export OQS_INSTALL_PATH=$HOME/_oqs               (Linux/macOS)
+#
+#  Q: "MechanismNotSupportedError: ML-KEM-512 is not supported"
+#  A: You likely built a different version of the C library. This project
+#     requires liboqs 0.14.0 which includes both ML-KEM and ML-DSA.
+#     Rebuild with: git clone --branch 0.14.0 ...
+#
+#  Q: "UnicodeEncodeError" on Windows console
+#  A: Run with UTF-8 output: chcp 65001  (before running python)
+#     Or set environment variable: set PYTHONIOENCODING=utf-8
+#
+# =============================================================================
+#  PYTHON PACKAGES
+# =============================================================================
+
+# --- Core: Post-Quantum Cryptography Wrapper ---
+# Provides Python bindings for liboqs (ML-KEM-512, ML-DSA-44, etc.)
+# IMPORTANT: Requires the liboqs C library to be installed first (see above).
+liboqs-python>=0.14.1
+
+# --- Core: PUF Fuzzy Extractor ---
+# BCH error-correcting codes for stabilising noisy SRAM PUF responses.
+bchlib>=1.0.0
+
+# --- Core: Numerical Computing ---
+# Used by the PUF emulator and Fuzzy Extractor for bit manipulation.
+numpy>=1.24.0
+
+# --- Standard Library (no install needed, listed for reference) ---
+# hashlib       - SHA-256 (Fuzzy Extractor key derivation), SHAKE-256 (DRBG seed expansion)
+# os            - Secure random byte generation (os.urandom)
+# ctypes        - C interop for custom RNG callback into liboqs
+# binascii      - Hex encoding for test output
+
+# --- Web Framework & HTTP Client ---
+# Used for backend_server.py and ev_client.py
+Flask>=3.0.0
+requests>=2.31.0

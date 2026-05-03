@@ -8,7 +8,7 @@ The primary objective is to design a robust, cyber-physical security framework f
 
 ### Key Components
 1. **Physical Unclonable Functions (PUF):** Acts as a low-cost Hardware Root-of-Trust for the EV and EVSE, deriving unique cryptographic identities from unavoidable manufacturing variations in SRAM chips.
-2. **Post-Quantum Cryptography (PQC):** Integrates Kyber for Key Encapsulation (KEM) and Dilithium for Digital Signatures, securing the framework against future quantum computing attacks (Shor's Algorithm).
+2. **Post-Quantum Cryptography (PQC):** Integrates ML-KEM for Key Encapsulation (KEM) and ML-DSA for Digital Signatures, securing the framework against future quantum computing attacks (Shor's Algorithm).
 3. **Secure Energy Metering:** Prevents energy theft and ensures verifiable billing constraints based on trusted hardware modules.
 4. **Load Modification Attack Detection:** Employs randomized sampling to detect malicious anomalies (e.g., bypassing meters or spoofing usage) during charging sessions.
 
@@ -22,8 +22,13 @@ The primary objective is to design a robust, cyber-physical security framework f
 - ✅ Deployed load modification attack detection using randomized sampling.
 - **Hardware Results Target:** PUF Reliability (~95.94%), BER (~4%), Successful attack detection.
 
-### Phase 2: System Simulation & PQC Integration (Current Work)
-Focusing on a Python-based end-to-end simulation environment demonstrating standard network protocols integrated with Hardware Root-of-Trust and Post-Quantum cryptographic primitives.
+### Phase 2: System Simulation & PQC Integration (Completed)
+Successfully built a Python-based end-to-end simulation environment demonstrating standard network protocols integrated with Hardware Root-of-Trust and Post-Quantum cryptographic primitives.
+- ✅ **Fuzzy Extractor Integration:** Bridged the ~5% PUF noise using BCH Error Correction to derive a stable 256-bit symmetric sequence.
+- ✅ **PQC Wrapper Module:** Implemented `liboqs-python` wrappers for ML-KEM and ML-DSA with deterministic PUF-based seeding.
+- ✅ **Client-Server Authentication:** Implemented EV-EVSE-Backend REST communication for enrollment and mutual authentication.
+- ✅ **Secure Metering & Tamper Detection:** Deployed quantum-signed energy metering and anomaly detection for physical load modifications.
+- ✅ **Performance Evaluation:** Automated benchmarking for latency, communication overhead, and detection accuracy.
 
 ---
 
@@ -44,14 +49,34 @@ A simulated SRAM PUF modeling device-specific silicon variations across power-up
 - **Uniqueness:** ~48.35% (Inter-device Hamming Distance; Ideal is 50%)
 - **Bit Error Rate (BER):** ~4.93% (Shows realistic environmental noise across reads)
 - **Reliability:** ~95.07% (Intra-device consistency)
-*(Generates analytical graphics: `puf_stability_map.png` and `puf_hd_distributions.png`)*
+*(Generates analytical graphics in `visualisations/`: `puf_stability_map.png` and `puf_hd_distributions.png`)*
 
-### Future Development Milestones
+### 2. Fuzzy Extractor (`fuzzy_extractor.py`)
+Bridges the ~5% PUF noise (BER) using BCH error correction codes to reliably derive a stable 256-bit symmetric key from the noisy 1024-bit PUF output.
+*(Includes `test_extractor.py` for testing key recovery under simulated environmental noise.)*
 
-- [ ] **Fuzzy Extractor Integration:** Bridging the ~5% PUF noise (BER) using Helper Data Algorithms (e.g., Fuzzy Commitment + Error Correction Codes) to derive a 100% perfectly stable symmetric sequence.
-- [ ] **PQC Wrapper Module:** Implementing Python wrappers for Kyber (Key Exchange) and Dilithium (Signature generation).
-- [ ] **Authentication State Machine:** Implementing the 5 phases of EV-EVSE-Backend communication (Enrollment → Authentication → Metering → Detection → Billing).
-- [ ] **Full Ecosystem Simulation:** Running EV and EVSE actors to test time-to-authenticate overheads and security margins.
+### 3. PQC Integration (`pqc_manager.py`)
+Utilizes `liboqs-python` to implement NIST-standardized Post-Quantum Cryptography algorithms:
+- **ML-KEM-512**: For secure key encapsulation.
+- **ML-DSA-44**: For digital signatures.
+Provides deterministic key generation seeded by the stable PUF key using a custom SHAKE-256 DRBG callback.
+*(Includes `test_pqc.py` to test cryptographic operations and deterministic seeding.)*
+
+### 4. Client-Server Authentication Simulation (`ev_client.py`, `backend_server.py`)
+Flask-based backend and client script simulating the enrollment and mutual authentication phases over REST APIs using the integrated PUF and PQC modules.
+
+### 5. Secure Metering & Anomaly Detection (`metering_module.py`)
+Simulates an EV charging metering module that generates quantum-signed usage data. The backend verifies data authenticity and employs anomaly detection mechanisms to identify abrupt power fluctuations characteristic of physical load modification/tampering attacks.
+*(Includes `test_metering.py` for testing anomaly triggers.)*
+
+### 6. Performance Evaluation Suite (`performance_evaluator.py`)
+Automated, comprehensive benchmarking suite to evaluate the framework's performance, producing publication-ready academic visualizations for:
+- **PQC Latency & Protocol Breakdown**: Execution times for KeyGen, Encaps, Decaps, Sign, Verify, and total authentication flow.
+- **Communication & Energy Overhead**: Comparison against classical methods (ECC/RSA) regarding bandwidth and estimated Joules.
+- **Backend Scalability**: Server response times under concurrent EV connection loads.
+- **Tamper Detection & Metering**: True Positive Rate vs. False Positive Rate over noise levels, and load measurement accuracy.
+- **Hardware Metrics**: PUF resilience against environmental noise and PQC security level tradeoffs (Level 1, 3, 5).
+*(Generates an extensive suite of plots in `visualisations/`: `latency_evaluation.png`, `communication_overhead.png`, `tamper_detection_eval.png`, `protocol_breakdown.png`, `energy_overhead.png`, `backend_scalability.png`, `metering_accuracy.png`, `puf_resilience.png`, and `pqc_level_tradeoffs.png`)*
 
 ---
 

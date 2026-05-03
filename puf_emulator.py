@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import os
 
 class SRAMPUFEmulator:
     def __init__(self, size=1024, bias=0.5, noise_level=0.05):
@@ -30,6 +31,7 @@ def calculate_fractional_hd(bits1, bits2):
 
 def generate_puf_data_and_plots(num_devices=100, num_cycles=50, puf_size=1024):
     print("Initializing PUF Simulation...")
+    os.makedirs('visualisations', exist_ok=True)
     
     # Parameters demonstrating realistic PUF imperfections:
     # 1. Bias organically set to 60% of '1's to simulate non-ideal manufacturing structures.
@@ -60,7 +62,7 @@ def generate_puf_data_and_plots(num_devices=100, num_cycles=50, puf_size=1024):
     plt.ylabel('Power-up Cycle', fontsize=12)
     plt.colorbar(ticks=[0, 1], label='Logical Value (0 or 1)')
     plt.tight_layout()
-    plt.savefig('puf_stability_map.png', dpi=300)
+    plt.savefig('visualisations/puf_stability_map.png', dpi=300)
     plt.close()
     
     # =========================================================
@@ -122,7 +124,7 @@ def generate_puf_data_and_plots(num_devices=100, num_cycles=50, puf_size=1024):
     plt.legend(loc='upper right', fontsize=11)
     plt.grid(axis='y', alpha=0.4)
     plt.tight_layout()
-    plt.savefig('puf_hd_distributions.png', dpi=300)
+    plt.savefig('visualisations/puf_hd_distributions.png', dpi=300)
     plt.close()
 
     # =========================================================
@@ -143,8 +145,8 @@ def generate_puf_data_and_plots(num_devices=100, num_cycles=50, puf_size=1024):
     print(f"   - Perfectly Stable: {percent_perfectly_stable:.2f}% of total bits")
     print("="*45)
     print("\n[+] Visualization artifacts saved successfully!")
-    print("    -> 'puf_stability_map.png'")
-    print("    -> 'puf_hd_distributions.png'")
+    print("    -> 'visualisations/puf_stability_map.png'")
+    print("    -> 'visualisations/puf_hd_distributions.png'")
 
 if __name__ == '__main__':
     generate_puf_data_and_plots()
