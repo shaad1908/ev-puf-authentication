@@ -485,21 +485,23 @@ def evaluate_protocol_breakdown():
     categories = ['Authentication Handshake']
     
     plt.figure(figsize=(7, 6))
-    p1 = plt.bar(categories, [puf_time], label='PUF Reconstruction', color='#2ecc71', edgecolor='black')
-    p2 = plt.bar(categories, [kem_time], bottom=[puf_time], label='KEM Math (Encap+Decap)', color='#3498db', edgecolor='black')
-    p3 = plt.bar(categories, [network_time], bottom=[puf_time + kem_time], label='Network (4G/LTE RTT)', color='#e67e22', edgecolor='black')
+    p1 = plt.bar(categories, [puf_time], label=f'PUF Reconstruction ({puf_time:.2f} ms)', color='#2ecc71', edgecolor='black')
+    p2 = plt.bar(categories, [kem_time], bottom=[puf_time], label=f'KEM Math ({kem_time:.2f} ms)', color='#3498db', edgecolor='black')
+    p3 = plt.bar(categories, [network_time], bottom=[puf_time + kem_time], label=f'Network 4G/LTE RTT ({network_time:.1f} ms)', color='#e67e22', edgecolor='black')
     
     plt.ylabel('Time (ms)', fontsize=12)
     plt.title('Protocol Latency Breakdown\n$T_{protocol} = T_{comp} + T_{comm}$', fontsize=14)
-    plt.legend(loc='upper right', bbox_to_anchor=(1.45, 1))
+    
+    # Place legend outside the plot
+    plt.legend(loc='center left', bbox_to_anchor=(1.05, 0.5), fontsize=11)
     plt.grid(axis='y', linestyle='--', alpha=0.7)
     
     total = puf_time + kem_time + network_time
-    plt.text(0, total + (total*0.02), f"Total:\n{total:.1f} ms", ha='center', va='bottom', fontweight='bold', fontsize=11)
     
-    plt.text(0, puf_time/2, f"{puf_time:.2f} ms", ha='center', va='center', color='black', fontweight='bold')
-    plt.text(0, puf_time + kem_time/2, f"{kem_time:.2f} ms", ha='center', va='center', color='black', fontweight='bold')
-    plt.text(0, puf_time + kem_time + network_time/2, f"{network_time:.1f} ms", ha='center', va='center', color='black', fontweight='bold')
+    # Extend y-axis limit to prevent overlapping with the title
+    plt.ylim(0, total * 1.15)
+    
+    plt.text(0, total + (total*0.02), f"Total:\n{total:.2f} ms", ha='center', va='bottom', fontweight='bold', fontsize=12)
 
     plt.tight_layout()
     plt.savefig('visualisations/protocol_breakdown.png', dpi=300, bbox_inches='tight')
