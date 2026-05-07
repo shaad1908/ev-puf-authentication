@@ -1,3 +1,5 @@
 __pycache__/
 *.db
 *.sqlite
+report.md
+visualisations/high_level_architecture.png
