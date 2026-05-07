@@ -1,0 +1,112 @@
+/* Global & Body */
+.bg-darker {
+    background-color: #0a0a0a !important; /* Very dark grey almost black */
+}
+
+.bg-panel {
+    background-color: #121212 !important; /* Slightly lighter for panels */
+}
+
+/* 
+ * --------------------------------------
+ * The Terminal Component
+ * --------------------------------------
+ */
+.terminal-window {
+    background-color: #000000;
+    color: #00ff00; /* Hacker Green */
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.95rem;
+    height: 60vh; /* Responsive height */
+    min-height: 400px;
+    overflow-y: auto;
+    border-radius: 0 0 5px 5px;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+    line-height: 1.5;
+}
+
+/* Custom Scrollbar for Terminal */
+.terminal-window::-webkit-scrollbar {
+    width: 6px;
+}
+.terminal-window::-webkit-scrollbar-track {
+    background: #000;
+}
+.terminal-window::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 3px;
+}
+.terminal-window::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* 
+ * --------------------------------------
+ * Status Badges
+ * --------------------------------------
+ */
+.badge {
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    padding: 0.5em 0.8em;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+/* Offline state (Grey) */
+.badge-offline { 
+    background-color: #343a40; 
+    color: #adb5bd;
+    border: 1px solid #495057;
+}
+
+/* Enrolling PUF (Blue) */
+.badge-enrolling { 
+    background-color: rgba(13, 110, 253, 0.2); 
+    color: #6ea8fe;
+    border: 1px solid #0d6efd;
+    box-shadow: 0 0 8px rgba(13, 110, 253, 0.5);
+}
+
+/* PQC Auth in Progress (Yellow) */
+.badge-pqc-auth { 
+    background-color: rgba(255, 193, 7, 0.2); 
+    color: #ffda6a;
+    border: 1px solid #ffc107;
+    box-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
+}
+
+/* Charging Securely (Green) */
+.badge-charging { 
+    background-color: rgba(25, 135, 84, 0.2); 
+    color: #75b798;
+    border: 1px solid #198754;
+    box-shadow: 0 0 10px rgba(25, 135, 84, 0.6);
+}
+
+/* Tamper Alert (Red & Blinking) */
+.badge-tamper { 
+    background-color: rgba(220, 53, 69, 0.3); 
+    color: #ea868f;
+    border: 1px solid #dc3545;
+    animation: critical-pulse 1s infinite alternate;
+}
+
+@keyframes critical-pulse {
+    0% { box-shadow: 0 0 5px #dc3545; background-color: rgba(220, 53, 69, 0.3); }
+    100% { box-shadow: 0 0 20px #dc3545, 0 0 40px #dc3545; background-color: rgba(220, 53, 69, 0.8); color: #fff;}
+}
+
+/* Card custom styling */
+.card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Button enhancements */
+.btn-outline-success {
+    box-shadow: inset 0 0 0 0 rgba(25, 135, 84, 0);
+    transition: all 0.3s ease;
+}
+.btn-outline-success:hover {
+    box-shadow: 0 0 15px rgba(25, 135, 84, 0.5);
+}

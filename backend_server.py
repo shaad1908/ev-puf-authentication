@@ -18,7 +18,8 @@ def init_db():
         CREATE TABLE IF NOT EXISTS enrolled_evs (
             ev_id TEXT PRIMARY KEY,
             puf_challenge TEXT NOT NULL,
-            helper_data TEXT NOT NULL
+            helper_data TEXT NOT NULL,
+            sig_public_key TEXT NOT NULL
         )
     ''')
     conn.commit()
@@ -37,6 +38,8 @@ def enroll():
     puf_challenge = data.get('puf_challenge')
     helper_data = data.get('helper_data')
 
+    sig_public_key = data.get('sig_public_key', '00') # default dummy if old client
+    
     if not all([ev_id, puf_challenge, helper_data]):
         return jsonify({"error": "Missing required fields"}), 400
 
@@ -44,8 +47,8 @@ def enroll():
         conn = sqlite3.connect(DB_FILE)
         cursor = conn.cursor()
         cursor.execute(
-            'INSERT OR REPLACE INTO enrolled_evs (ev_id, puf_challenge, helper_data) VALUES (?, ?, ?)',
-            (ev_id, puf_challenge, helper_data)
+            'INSERT OR REPLACE INTO enrolled_evs (ev_id, puf_challenge, helper_data, sig_public_key) VALUES (?, ?, ?, ?)',
+            (ev_id, puf_challenge, helper_data, sig_public_key)
         )
         conn.commit()
         conn.close()
@@ -122,6 +125,47 @@ def auth_kem_exchange():
 
     except Exception as e:
         print(f"[Backend] KEM Exchange failed: {e}")
+        return jsonify({"error": str(e)}), 500
+
+from metering_module import BackendTamperDetector
+backend_detector = BackendTamperDetector(pqc_manager=pqc_manager, max_power_delta_kw=1.0)
+
+@app.route('/metering', methods=['POST'])
+def metering():
+    """
+    Endpoint 4: /metering (POST)
+    Input: ev_id, payload, signature
+    Action: Verifies ML-DSA-44 signature and checks for tampering.
+    """
+    data = request.json
+    ev_id = data.get('ev_id')
+    payload = data.get('payload')
+    signature_hex = data.get('signature')
+
+    if not all([ev_id, payload, signature_hex]):
+        return jsonify({"error": "Missing required fields"}), 400
+
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute('SELECT sig_public_key FROM enrolled_evs WHERE ev_id = ?', (ev_id,))
+    row = cursor.fetchone()
+    conn.close()
+
+    if not row:
+        return jsonify({"error": "EV not found"}), 404
+
+    sig_public_key = bytes.fromhex(row[0])
+    
+    try:
+        # Note: In a real system, you'd maintain state for data_history per EV.
+        # Here we just verify the signature for the stress test.
+        is_valid = backend_detector.verify_payload(payload, signature_hex, sig_public_key)
+        
+        if is_valid:
+            return jsonify({"status": "success", "verified": True}), 200
+        else:
+            return jsonify({"error": "Invalid signature"}), 403
+    except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':

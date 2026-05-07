@@ -30,6 +30,18 @@ Successfully built a Python-based end-to-end simulation environment demonstratin
 - ✅ **Secure Metering & Tamper Detection:** Deployed quantum-signed energy metering and anomaly detection for physical load modifications.
 - ✅ **Performance Evaluation:** Automated benchmarking for latency, communication overhead, and detection accuracy.
 
+### Phase 3: System Integration & Profiling (Completed)
+Synchronized the Hardware Root-of-Trust and Post-Quantum cryptographic modules into a cohesive end-to-end pipeline.
+- ✅ **Integration Pipeline:** Developed `integration_pipeline.py` to seamlessly link PUF extraction, KEM encapsulation, and signature generation.
+- ✅ **Power Profiling:** Implemented `power_profiler.py` to continuously monitor memory usage and execution time.
+- ✅ **Stress Testing:** Evaluated backend scalability under high concurrent EV requests using asynchronous operations (`stress_test.py`).
+
+### Phase 4: Examiner Security Dashboard (Completed)
+Developed a professional-grade "Grid Operator Security Dashboard" to visualize the security protocols in real-time.
+- ✅ **Real-Time Web Interface:** Built with Flask, Bootstrap 5, Socket.io, and Chart.js.
+- ✅ **Dynamic Visualizations:** Features a responsive three-panel layout to display network status, live cryptographic terminal logs, and live load profile metrics.
+- ✅ **Tamper Alerts:** Automatically updates to show defensive countermeasures when load modification attacks are detected.
+
 ---
 
 ## Repository Structure & Modules
@@ -77,6 +89,12 @@ Automated, comprehensive benchmarking suite to evaluate the framework's performa
 - **Tamper Detection & Metering**: True Positive Rate vs. False Positive Rate over noise levels, and load measurement accuracy.
 - **Hardware Metrics**: PUF resilience against environmental noise and PQC security level tradeoffs (Level 1, 3, 5).
 *(Generates an extensive suite of plots in `visualisations/`: `latency_evaluation.png`, `communication_overhead.png`, `tamper_detection_eval.png`, `protocol_breakdown.png`, `energy_overhead.png`, `backend_scalability.png`, `metering_accuracy.png`, `puf_resilience.png`, and `pqc_level_tradeoffs.png`)*
+
+### 7. System Integration & Profiling (`integration_pipeline.py`, `power_profiler.py`, `stress_test.py`)
+Synchronizes all security primitives into a cohesive authentication flow. Includes tools for profiling computational constraints and validating backend server scalability via asynchronous concurrent requests.
+
+### 8. Examiner Security Dashboard (`app.py`, `templates/`, `static/`)
+A real-time, professional-grade "Grid Operator Security Dashboard" built with Flask, Bootstrap 5, Socket.io, and Chart.js. Visualizes backend PQC and PUF authentication processes, network status, live cryptographic operations, and dynamic load modification alerts.
 
 ---
 
